@@ -1,0 +1,9 @@
+version: "3"
+services:
+  node-app:
+    build:
+      context: .
+      args:
+        - NODE_MODE=production
+    environment:
+      - NODE_MODE=production

@@ -1,0 +1,47 @@
+services:
+  mariadb:
+    container_name: mariadb
+    build:
+      context: ./requirements/mariadb
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes: 
+      - mariadb-volume:/var/lib/mysql
+    networks:
+      - inception
+volumes:
+  mariadb-volume:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /home/iaskour/data/mariadb
+networks:
+  inception:
+    driver: bridge
+
+#   wordpress:
+#     image: debian:bullseye
+#     container_name: wordpress
+#     command: ["sleep", "1000"]
+#     networks:
+#       - inception
+#   nginx:
+#     image: debian:bullseye
+#     container_name: nginx
+#     command: ["sleep", "1000"]
+#     networks:
+#       - inception
+
+# networks:
+#   inception:
+
+# volumes:
+#   wp_data:
+#   db_data:
