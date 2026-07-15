@@ -6,8 +6,7 @@ mkdir -p /run/mysqld
 chown mysql:mysql /run/mysqld
 
 # Initialize the database only on the first startup
-# if [ ! -d "/var/lib/mysql/mysql" ]; then
-if true; then
+if [ ! -d "/var/lib/mysql/mysql" ]; then
     echo "Initializing MariaDB..."
 
     mariadb-install-db \

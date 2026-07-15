@@ -25,6 +25,8 @@ mv wp-cli.phar /usr/local/bin/wp
 
 mkdir -p /var/www/html
 
+echo "am over here right now"
+
 
 cd /var/www/html
 

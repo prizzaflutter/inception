@@ -55,10 +55,14 @@ services:
     build:
       context: ./requirements/nginx
     restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DOMAIN_NAME: ${DOMAIN_NAME}
     depends_on:
       - wordpress
     ports:
-      - "8443:443"
+      - "443:443"
     volumes:
       - wordpress-volume:/var/www/html
     networks:
@@ -71,13 +75,13 @@ volumes:
     driver_opts:
       type: none
       o: bind
-      device: /home/iaskour/data/mariadb
+      device: /home/idriss/data/mariadb
   wordpress-volume:
     driver: local
     driver_opts:
       type: none
       o: bind
-      device: /home/iaskour/data/wordpress
+      device: /home/idriss/data/wordpress
 networks:
   inception:
     driver: bridge

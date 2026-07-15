@@ -1,0 +1,28 @@
+MariaDB is a relational database management system (RDBMS)
+MariaDB is the relational database server used by WordPress to presist all applicatio data,
+including posts, users, comments, and settings, it runs in its own Docker container and stores its data in 
+/var/lib/mysql, which is mounted to a presistent docker volume. During the first startup, my initialization script
+create the database, application user, and privileges. The server listens on 0.0.0.0:3306 so the WordPress container can 
+connect through the Docker  bridge network.
+
+#  DOCKER ARCHITECTURE #
+   1- Image
+ - An image is read-only template with instructions for creating a Docker container. you may build
+    and image is based on the ubuntu image or sql server ....
+
+   2- Container
+- a container is runnable instance of an image. you can create, start, stop, or delete a  container
+    using docker api or cli. 
+
+  3- Registry
+- a Docker registry stores docker images, docker hub is a public registry  that anyone can use,
+    and docker is configured to look for  image s on  docker hub by default. you can even run you own private registry.
+
+  4- client 
+- the docker client is the primary way that many docker users interact with docker. when you use commands sush as docker run, 
+the client sends these commands to  dockerd, which carries them out. the docker command uses the docker  API.
+
+
+  5- Namespaces
+  - docker uses a technology called namespaces to provide the isolated workspace called the container. when you run a container, dokcer creates a set of namespaces for that container.
+  these namespaces provide a layer of isolation. each aspect of a container runs in a seperate namespace and its access is limited to that namespace.

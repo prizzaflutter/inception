@@ -8,10 +8,10 @@ RUN  apt-get update && \
     php-mysql \
     curl \
     mariadb-client && \
-    rm -rf /var/lib/apt/list/*
+    rm -rf /var/lib/apt/lists/*
 
-COPY tools/setup.sh /use/local/bin/setup.sh
+COPY tools/setup.sh /usr/local/bin/setup.sh
 
-RUN chmod +x /use/local/bin/setup.sh
+RUN chmod +x /usr/local/bin/setup.sh
 
-ENTRYPOINT [ "/use/local/bin/setup.sh" ]
+ENTRYPOINT [ "/usr/local/bin/setup.sh" ]
