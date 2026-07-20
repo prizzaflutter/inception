@@ -1,0 +1,10 @@
+#  Lifecycle  #
+
+- Docker  build the image
+- Docker create the MariaDB container
+- Docker mounts the MariaDB volume at /var/lib/mysql
+- Docker executes setup.sh
+- setup.sh checks whether MariaDB is already initialized
+- First run : initialize database and create users
+- later runs : skip initialization
+- start mariadb as the main foreground process
