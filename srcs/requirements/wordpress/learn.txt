@@ -1,0 +1,45 @@
+#    WordPress startup sequence      #
+
+1. Docker builds the wordpress image.
+2. Docker Starts the MariaDB container first.
+3. Docker creates the wordpress container.
+4. Docker injects the environment variables.
+5. Docker mount wordpress-volume at /var/wwww/html.
+6. Docker connects wordpress to inception network.
+7. The wordpress ENTRYPOINT or setup.sh starts.
+8. the scryit waits for mariadb to become ready.
+9. the script downloads or prepares wordpress if necessary.
+10. The script creates wp-config.php
+11. Wordpress connect to mariadb:3306
+12. The script installs wordpress if it is not already installed.
+13. the administrator account is created.
+14. The second wordpress user is created.
+15. PHP-FPM starts in the foreground.
+16. Nginx sends PHP requests to wrodpress:9000.
+
+
+-----------------------------------------------------------------
+
+
+Evaluator-style explanaton 
+
+The WordPress service is built from my custom Dockerfile under
+requirements/wordpress. It receives the database credentials and
+WordPress installation values through environment variables.
+
+It depends on MariaDB for startup ordering, but the WordPress startup
+script still checks MariaDB readiness because depends_on does not
+guarantee that the database is ready to accept connections.
+
+The WordPress files are stored in /var/www/html, which is mounted to a
+persistent volume backed by /home/iaskour/data/wordpress. The same
+volume is mounted by Nginx so that Nginx can serve static files while
+PHP-FPM executes PHP files.
+
+WordPress is connected to the private inception bridge network. It
+connects to MariaDB using the hostname mariadb on port 3306, and Nginx
+connects to PHP-FPM using the hostname wordpress on port 9000.
+
+The WordPress service does not publish any host port because it should
+only be reachable internally through Nginx. Nginx is the only public
+entry point on port 443.

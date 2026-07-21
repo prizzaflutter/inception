@@ -8,3 +8,24 @@
 - First run : initialize database and create users
 - later runs : skip initialization
 - start mariadb as the main foreground process
+
+
+--------------------------------------------------------
+
+
+#  Complete MariaDB flow  #
+
+1. Reads the mariadb service definition 
+2. Builds the image form ./requirement/mariadb
+3. Creates the inception bridge network
+4. Create the mariadb-volume mapping 
+5. Create a container named mariadb
+6. Injects the environment variable
+7. Mounts: 
+    /home/iaskour/data/mariadb
+     -> /var/lib/mysql
+8. Connects the container to the inception network
+9. Runs the Dockerfile ENTRYPOINT
+10. setup.sh initializes MariaDB if necessary
+11. mariadbd start as PID 1
+12. wordPress connects using mariadb:3306

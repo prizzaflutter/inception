@@ -76,7 +76,6 @@ GRANT ALL PRIVILEGES ON ${DB_NAME}.* TO '${DB_USER}'@'%';
 
 FLUSH PRIVILEGES;
 EOF
-
         echo "Stopping temporary server..."
 
         # The script uses the mariadb-admin command to shut down the temporary MariaDB server gracefully. It connects to the server using the root user and the password specified in the DB_ROOT_PASSWORD environment variable. This ensures that the server is stopped properly, allowing it to save any changes made during the initialization process.
