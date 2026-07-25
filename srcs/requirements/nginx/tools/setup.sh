@@ -7,7 +7,7 @@ set -e
 # after running the openssl command, the generated TLS certificate and private key will be saved in this directory.
         # nginx.crt : This is the public TLS certificate that corresponds to the private key.
         # nginx.key : This is the private key for the TLS certificate.
-mkdir -p /etc/nginx/ssl
+mkdir -p /etc/nginx/mysslcertificate
 
 
 # opensll req : this is the OpenSSL program.
@@ -44,14 +44,14 @@ mkdir -p /etc/nginx/ssl
         # O=1337 : Organization name (1337)
         # CN=${DOMAIN_NAME} : Common Name (CN) is the fully qualified domain name
 
-if [ ! -f /etc/nginx/ssl/nginx.crt ]; then 
+if [ ! -f /etc/nginx/mysslcertificate/nginx.crt ]; then 
         openssl req \
                 -x509 \
                 -nodes \
                 -days 365 \
                 -newkey rsa:2048 \
-                -keyout /etc/nginx/ssl/nginx.key \
-                -out /etc/nginx/ssl/nginx.crt \
+                -keyout /etc/nginx/mysslcertificate/nginx.key \
+                -out /etc/nginx/mysslcertificate/nginx.crt \
                 -subj "/C=MA/ST=Khouribga/L=Khouribga/O=1337/CN=${DOMAIN_NAME}"
 fi
 
