@@ -44,17 +44,21 @@ mkdir -p /etc/nginx/mysslcertificate
         # O=1337 : Organization name (1337)
         # CN=${DOMAIN_NAME} : Common Name (CN) is the fully qualified domain name
 
-if [ ! -f /etc/nginx/mysslcertificate/nginx.crt ]; then 
-        openssl req \
-                -x509 \
-                -nodes \
-                -days 365 \
-                -newkey rsa:2048 \
-                -keyout /etc/nginx/mysslcertificate/nginx.key \
-                -out /etc/nginx/mysslcertificate/nginx.crt \
-                -subj "/C=MA/ST=Khouribga/L=Khouribga/O=1337/CN=${DOMAIN_NAME}"
+if [ ! -f /etc/nginx/mysslcertificate/nginx.key ]; then 
+       openssl genrsa -out /etc/nginx/mysslcertificate/nginx.key 2048
 fi
 
+openssl req -new -key /etc/nginx/mysslcertificate/nginx.key -out /etc/nginx/mysslcertificate/nginx.csr -subj "/C=MA/ST=Khouribga/L=Khouribga/O=1337/CN=${DOMAIN_NAME}"
+
+if [ ! -f /etc/nginx/mysslcertificate/nginx.crt ]; then 
+        openssl x509  -req \
+                -in /etc/nginx/mysslcertificate/nginx.csr \
+                -signkey /etc/nginx/mysslcertificate/nginx.key \
+                -days 365 \
+                -out /etc/nginx/mysslcertificate/nginx.crt
+fi
+
+rm -f /etc/nginx/mysslcertificate/nginx.csr
 
 # After generating the TLS certificate and private key, this command starts the Nginx web server in the foreground. The -g "daemon off;" option tells Nginx to run in the foreground (not as a background daemon), which is important when running Nginx inside a Docker container. Running in the foreground allows Docker to manage the Nginx process and ensures that the container remains running as long as Nginx is active.
 exec nginx -g "daemon off;"
