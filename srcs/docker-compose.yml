@@ -3,7 +3,7 @@ services:
     container_name: mariadb
     build:
       context: ./requirements/mariadb
-    restart: unless-stopped
+    restart: always
     env_file:
       - .env
     volumes: 
@@ -16,7 +16,7 @@ services:
     container_name: wordpress
     build: 
       context: ./requirements/wordpress
-    restart: unless-stopped
+    restart: always
     env_file:
       - .env
     depends_on:
@@ -31,7 +31,7 @@ services:
     container_name: nginx
     build:
       context: ./requirements/nginx
-    restart: unless-stopped
+    restart: always
     env_file:
       - .env
     depends_on:
