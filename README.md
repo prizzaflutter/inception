@@ -1,346 +1,103 @@
 *This project has been created as part of the 42 curriculum by iaskour.*
 
-# Inception
+<div align="center">
+  <img src="assets/banner.png" alt="Inception — Containerized Infrastructure and DevOps" width="100%" />
+  <p><a href="#01--project-overview">Overview</a> · <a href="#04--getting-started">Getting started</a> · <a href="DEV_DOC.md">Developer documentation</a> · <a href="USER_DOC.md">User documentation</a></p>
+</div>
 
-## Description
+## 01 / Project overview
 
-Inception is a system administration and containerization project from the 42 curriculum. Its objective is to build a secure and reproducible web infrastructure using Docker and Docker Compose.
+Inception is a system administration and containerization project from the 42 curriculum. Its objective is to build a reproducible web infrastructure using Docker and Docker Compose. Three custom Debian-based images run NGINX, WordPress with PHP-FPM, and MariaDB. Each service has its own container and communicates through a dedicated Docker bridge network.
 
-The project consists of creating several custom Docker images, each responsible for a single service. These services communicate through an isolated Docker network while persisting their data using Docker volumes.
+<img src="assets/architecture.svg" alt="Architecture: browser over HTTPS to NGINX, FastCGI to WordPress PHP-FPM, then SQL to MariaDB; WordPress and MariaDB use persistent volumes." width="100%" />
 
-The mandatory infrastructure includes:
+| Service | Responsibility |
+| --- | --- |
+| NGINX | HTTPS entry point, TLS 1.2/1.3 and FastCGI communication |
+| WordPress / PHP-FPM | Application installation, configuration and user management |
+| MariaDB | Database initialization, users and persistent application data |
 
-- NGINX configured with TLS (TLSv1.2/TLSv1.3)
-- WordPress running with PHP-FPM
-- MariaDB database
-- Docker Compose orchestration
-- Persistent Docker volumes
-- Environment variable configuration
-- Automatic deployment through a Makefile
+## 02 / Engineering features
 
-No official Docker images (such as `nginx`, `wordpress`, or `mariadb`) are used. Every service is built from custom Dockerfiles based on Debian.
+<img src="assets/features.png" alt="Containerization, TLS security, persistent storage and network isolation" width="100%" />
 
----
+- Custom service images rather than prebuilt NGINX, WordPress or MariaDB images.
+- Automated service initialization and deployment through GNU Make.
+- Named volumes backed by host directories for WordPress files and MariaDB data.
+- Internal service discovery using Docker DNS and foreground service processes for lifecycle management.
 
-# Project Architecture
+## 03 / Technology stack
 
-```
-                HTTPS (443)
-                     │
-                     ▼
-               ┌────────────┐
-               │   NGINX    │
-               └─────┬──────┘
-                     │ FastCGI
-                     ▼
-             ┌───────────────┐
-             │   PHP-FPM     │
-             │  (WordPress)  │
-             └──────┬────────┘
-                    │
-                    ▼
-             ┌───────────────┐
-             │   MariaDB     │
-             └───────────────┘
-```
+<img src="assets/technology-stack.png" alt="Docker, Docker Compose, NGINX, PHP-FPM, MariaDB, WordPress, Debian, Bash and Make" width="100%" />
 
-Each service runs inside its own dedicated Docker container and communicates through a custom bridge network.
-
----
-
-# Project Structure
-
-```
-.
+```text
+inception/
 ├── Makefile
 ├── README.md
-└── srcs
+├── DEV_DOC.md
+├── USER_DOC.md
+└── srcs/
     ├── docker-compose.yml
-    ├── .env
-    └── requirements
-        ├── nginx
-        ├── wordpress
-        └── mariadb
+    └── requirements/
+        ├── nginx/
+        ├── wordpress/
+        └── mariadb/
 ```
 
----
+## 04 / Getting started
 
-# Design Choices
-
-## Docker
-
-Docker allows applications and their dependencies to be packaged into lightweight containers. Every container provides a single responsibility, making the infrastructure modular, reproducible, and easy to maintain.
-
-Each service is isolated while sharing only the required network and persistent volumes.
-
----
-
-## Sources Included
-
-The project contains three custom-built services:
-
-### NGINX
-
-- HTTPS reverse proxy
-- TLSv1.2 / TLSv1.3 only
-- Entry point of the infrastructure
-- Communicates with PHP-FPM using FastCGI
-
-### WordPress
-
-- PHP-FPM running in foreground
-- Automatically installs and configures WordPress
-- Creates administrator and standard user
-- Connects to MariaDB
-
-### MariaDB
-
-- Stores WordPress data
-- Automatically initializes database and users
-- Uses persistent storage
-
----
-
-# Virtual Machines vs Docker
-
-| Virtual Machine                             | Docker |
-|---------------------------------------------|---------|         
-| Includes a complete operating system        | Shares the host kernel |
-| Heavy resource usage                        | Lightweight |
-| Boots entire OS                             | Starts processes almost instantly |
-| Larger disk usage                           | Smaller images |
-| Suitable for complete system virtualization | Suitable for application deployment |
-
-For this project, Docker provides lightweight isolation while the whole infrastructure itself runs inside a virtual machine.
-
----
-
-# Secrets vs Environment Variables
-
-## Environment Variables
-
-Environment variables are used to configure services.
-
-Examples:
-
-- database name
-- domain name
-- usernames
-- ports
-
-Advantages:
-
-- Easy to configure
-- Flexible
-- Portable
-
-Disadvantage:
-
-- Values are visible inside the container environment.
-
----
-
-## Docker Secrets
-
-Docker Secrets store sensitive information separately from the image.
-
-Examples:
-
-- database passwords
-- WordPress passwords
-- API keys
-
-Advantages:
-
-- Better security
-- Not stored inside Dockerfiles
-- Not exposed in image history
-
-For this project, environment variables are used for configuration, while Docker Secrets are recommended for confidential information.
-
----
-
-# Docker Network vs Host Network
-
-## Docker Network
-
-Containers communicate using their service names.
-
-Example:
-
-```
-wordpress
-mariadb
-nginx
-```
-
-Advantages:
-
-- Isolation
-- Automatic DNS
-- Better security
-- Independent from host networking
-
----
-
-## Host Network
-
-Containers directly share the host network.
-
-Advantages:
-
-- Slightly lower network overhead
-
-Disadvantages:
-
-- Less isolation
-- Potential port conflicts
-- Forbidden by the project subject
-
----
-
-# Docker Volumes vs Bind Mounts
-
-## Docker Volumes
-
-Managed by Docker.
-
-Advantages:
-
-- Portable
-- Easy backup
-- Better integration with Docker
-
-Used in this project for:
-
-- MariaDB data
-- WordPress files
-
----
-
-## Bind Mounts
-
-Directly map host directories.
-
-Example:
-
-```
-/home/iaskour/data
-```
-
-Advantages:
-
-- Easy inspection from host
-
-Disadvantages:
-
-- Strong dependency on host filesystem
-- Less portable
-
-In this project, Docker named volumes are configured to use bind-backed storage located under `/home/iaskour/data`.
-
----
-
-# Instructions
-
-## Requirements
-
-- Linux Virtual Machine
-- Docker
-- Docker Compose
-- GNU Make
-
----
-
-## Build
+**Prerequisites:** Linux virtual machine, Docker, Docker Compose and GNU Make.
 
 ```bash
-make
+git clone https://github.com/prizzaflutter/inception.git
+cd inception
 ```
 
----
-
-## Stop
+Review the Compose configuration and configure the required environment variables and local domain in `/etc/hosts`. The Makefile uses `/home/iaskour/data` for persistent storage; adapt the Makefile and Compose paths together for your local user. Ensure the required TLS configuration and storage permissions are in place. Keep real credentials out of public version control.
 
 ```bash
-make down
+make         # Build and start services
+make status  # Check container status
+make logs    # Follow logs
+make down    # Stop and remove containers
 ```
 
----
+| Command | Purpose |
+| --- | --- |
+| `make up` | Create host data directories and build/start services |
+| `make start` | Start existing containers |
+| `make stop` | Stop running services |
+| `make clean` | Remove containers and Compose volumes |
+| `make fclean` | Delete host data directories and prune unused Docker images |
+| `make re` | Run destructive cleanup and rebuild |
 
-## Clean
+> **Warning:** `make fclean` and `make re` delete persistent data and can prune unused Docker images beyond this project. Back up important data first. `make clean` removes Compose volumes but does not necessarily delete their bind-backed host data.
 
-```bash
-make clean
-```
+## 05 / Engineering decisions
 
----
+| Decision | Rationale |
+| --- | --- |
+| Containers vs virtual machines | Containers share the host kernel and isolate processes; virtual machines provide a separate guest OS. This project runs containerized services inside a Linux VM. |
+| Bridge vs host networking | A dedicated bridge network enables service-name resolution and separates internal communication from host networking. |
+| Named volumes vs bind mounts | Named volumes provide Docker-managed references; this project backs them with host directories for persistent storage. |
+| Configuration vs secrets | Environment variables provide flexible configuration; real passwords should be stored separately and excluded from version control. |
+| Foreground processes | Running service processes in the foreground allows Docker to manage container lifecycle without artificial keep-alive loops. |
 
-## Rebuild
+## 06 / Documentation and resources
 
-```bash
-make re
-```
+- [Developer documentation](DEV_DOC.md) — setup, networking, persistence and troubleshooting.
+- [User documentation](USER_DOC.md) — operating the deployed application.
+- [Docker](https://docs.docker.com/) · [NGINX](https://nginx.org/en/docs/) · [MariaDB](https://mariadb.com/docs/) · [WordPress](https://wordpress.org/documentation/) · [PHP](https://www.php.net/docs.php) · [OpenSSL](https://docs.openssl.org/) · [Debian](https://www.debian.org/doc/)
 
----
+## 07 / AI usage
 
-# Technologies Used
-
-- Docker
-- Docker Compose
-- Debian
-- NGINX
-- MariaDB
-- WordPress
-- PHP-FPM
-- OpenSSL
-- Bash
-- GNU Make
-
----
-
-# Resources
-
-Official documentation:
-
-- Docker Documentation
-- Docker Compose Documentation
-- NGINX Documentation
-- MariaDB Documentation
-- WordPress Documentation
-- PHP-FPM Documentation
-- OpenSSL Documentation
-- Debian Documentation
-
-Useful learning resources:
-
-- Docker Deep Dive — Nigel Poulton
-- Play with Docker
-- DigitalOcean Docker Tutorials
+AI tools were used as learning and documentation assistants for Docker concepts, container networking, PID 1, foreground processes, storage, TLS, Dockerfile and Compose review, Makefile organization and technical documentation. AI also assisted with this README's visual presentation. As recorded in the original README, the architecture, implementation, debugging, configuration, testing and validation were completed manually.
 
 ---
 
-# AI Usage
-
-Artificial Intelligence was used as a learning and documentation assistant during this project.
-
-It was used to:
-
-- clarify Docker concepts
-- understand container networking
-- explain PID 1 and foreground processes
-- understand Docker volumes and bind mounts
-- review Dockerfiles and Docker Compose configuration
-- explain TLS configuration
-- review Makefile organization
-- improve technical documentation
-
-All architecture, implementation, debugging, configuration, testing, and validation were completed and verified manually.
-
----
-
-# Author
-
-**Idriss Askour**
-
-42 Login: **iaskour**
+<div align="center">
+  <strong>Idriss Askour</strong> · 1337 Coding School / 42 Network<br/>
+  42 login: <code>iaskour</code><br/>
+  <a href="https://github.com/prizzaflutter">GitHub</a> · <a href="https://www.linkedin.com/in/idriss-askour-6bb64726a/">LinkedIn</a>
+  <p><em>Building systems behind the interface.</em></p>
+</div>
